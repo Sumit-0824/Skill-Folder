@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: candidate-profile-extractor-saas
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: BILLING_WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_BOOTSTRAP_TOKEN
+        sync: false

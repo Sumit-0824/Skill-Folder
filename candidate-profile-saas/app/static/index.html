@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candidate Profile Extractor — SaaS Portal</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #f3f6fb; color: #1f2937; margin: 0; padding: 24px; }
+    .card { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 24px 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
+    h1 { color: #1b365d; margin: 0 0 6px; font-size: 22px; }
+    .sub { color: #4b5563; font-size: 14px; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin: 12px 0 5px; font-size: 13px; color: #1b365d; }
+    input[type="text"], input[type="password"], select, textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 5px; font-size: 14px; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 5px; font-weight: 600; cursor: pointer; margin-top: 14px; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-sec { background: #e5e7eb; color: #1f2937; margin-left: 8px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; margin-top: 16px; white-space: pre-wrap; }
+    .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Candidate Profile Extractor <span class="badge">Zero-Retention &amp; PII-Masked</span></h1>
+    <div class="sub">Upload a valid resume (<code>.pdf</code>, <code>.docx</code>, <code>.html</code>, <code>.txt</code>) to extract structured intake details with sensitive PII masked by default.</div>
+
+    <form id="extractForm">
+      <label for="apiKey">Organization API Key</label>
+      <input id="apiKey" type="password" placeholder="cpe_live_..." required />
+
+      <label for="fileInput">Resume / Profile Document</label>
+      <input id="fileInput" type="file" accept=".pdf,.docx,.html,.htm,.txt" required />
+
+      <label for="jdText">Target Job Description (Optional — prioritizes matching skills)</label>
+      <textarea id="jdText" rows="3" placeholder="Paste JD keywords or requirements..."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="formatSelect">Output Format</label>
+          <select id="formatSelect">
+            <option value="text">Copy-Paste Text</option>
+            <option value="markdown">Markdown Table</option>
+            <option value="csv">CSV Export</option>
+            <option value="json">JSON</option>
+          </select>
+        </div>
+        <label style="margin-top: 24px; font-weight: 500;">
+          <input id="maskSensitive" type="checkbox" checked /> Mask PAN / DOB / IDs
+        </label>
+        <label style="margin-top: 24px; font-weight: 500;">
+          <input id="maskContact" type="checkbox" /> Mask Email &amp; Phone
+        </label>
+      </div>
+
+      <button class="btn" type="submit">Extract Profile</button>
+      <button class="btn btn-sec" type="button" id="copyBtn">Copy Output</button>
+    </form>
+
+    <pre id="output">Output will appear here...</pre>
+  </div>
+
+  <script>
+    const form = document.getElementById("extractForm");
+    const output = document.getElementById("output");
+    document.getElementById("copyBtn").onclick = () => navigator.clipboard.writeText(output.textContent);
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      output.textContent = "Validating and extracting in memory...";
+      const fd = new FormData();
+      fd.append("file", document.getElementById("fileInput").files[0]);
+      fd.append("jd_text", document.getElementById("jdText").value);
+      fd.append("format", document.getElementById("formatSelect").value);
+      fd.append("mask_sensitive", document.getElementById("maskSensitive").checked);
+      fd.append("mask_contact", document.getElementById("maskContact").checked);
+
+      const res = await fetch("/v1/extract", {
+        method: "POST",
+        headers: { "X-API-Key": document.getElementById("apiKey").value.trim() },
+        body: fd,
+      });
+      const text = await res.text();
+      output.textContent = text;
+    };
+  </script>
+</body>
+</html>

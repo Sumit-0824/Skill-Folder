@@ -1,5 +1,11 @@
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+.env
+*.db
+*.sqlite3
+.pytest_cache/
 *.tmp
 .DS_Store
 Thumbs.db
